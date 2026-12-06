@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<!--
+  Exercice de Proportionnalité
+  Œuvre originale : Proportionnalité v1 - Arnaud DURAND - licence GPL (https://mathix.org/proportionnalite/)
+  Version modifiée : suppression du mode suivi Mathix, ajout du retour à l'unité
+  et du coefficient de proportionnalité.
+  Ce fichier dérivé reste distribué sous licence GPL, comme l'original.
+-->
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exercice de Proportionnalité</title>
+<style>
+body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;max-width:980px;margin:0 auto;padding:6px 14px;background:#f0f4f8;color:#333}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;padding:8px 14px;border-radius:8px;box-shadow:0 2px 4px rgba(0,0,0,.08);margin-bottom:8px;flex-wrap:wrap;position:relative;z-index:10}
+h1{color:#2c3e50;margin:0;font-size:1.25em;white-space:nowrap}
+.controls{display:flex;justify-content:center;gap:10px;align-items:center;flex-wrap:wrap;position:relative;z-index:10}
+.menu-wrap{background:#fff;padding:18px;border-radius:8px;box-shadow:0 2px 4px rgba(0,0,0,.1);margin-bottom:10px;display:flex;justify-content:center}
+select,button{padding:7px 15px;font-size:15px;border:1px solid #ddd;border-radius:4px;cursor:pointer}
+button{background:#3498db;color:#fff;border:none;transition:background .3s}
+button:hover{background:#2980b9}
+#checkBtn{background:#27ae60}#checkBtn:hover{background:#219150}
+#nextStepBtn{background:#f39c12;font-weight:bold}#nextStepBtn:hover{background:#d68910}
+#prevStepBtn{background:#95a5a6}
+#altMethodBtn{background:#8e44ad}#altMethodBtn:hover{background:#732d91}
+.exercise-area{background:#fff;padding:14px 20px;border-radius:8px;box-shadow:0 4px 6px rgba(0,0,0,.1);overflow-x:auto;position:relative}
+#svg{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:5}
+table{width:100%;border-collapse:collapse;margin:86px 0 10px;font-size:17px;table-layout:fixed;position:relative;z-index:1}
+th,td{border:2px solid #bdc3c7;text-align:center}
+td:has(input){padding:0}
+td{padding:8px 10px;height:44px}
+th{background:#ecf0f1;font-weight:600;width:25%;text-align:left;padding:8px 12px}
+input{width:100%;height:100%;font-size:18px;text-align:center;border:none;background:#ebf5fb;display:block;box-sizing:border-box;padding:0;margin:0;outline:none}
+input:focus{background:#fff;box-shadow:inset 0 0 0 3px #3498db}
+input.correct{background:#d4edda;color:#155724}
+input.incorrect{background:#f8d7da;color:#721c24}
+.feedback{margin-top:10px;padding:10px 14px;border-radius:4px;text-align:center;font-weight:bold;display:none;font-size:.96em}
+.feedback.success{background:#d4edda;color:#155724;display:block}
+.feedback.error{background:#f8d7da;color:#721c24;display:block}
+.instruction{font-style:italic;color:#6c7a89;text-align:center;margin:0 0 8px;font-size:.93em}
+.arrow-label{font-weight:bold;font-size:13px;text-anchor:middle}
+.correction-value{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;line-height:1.15}
+.crossed{text-decoration:line-through;color:#721c24;font-size:.78em}
+.valid{color:#155724;font-weight:bold;font-size:18px}
+#enonce{display:none;text-align:center;font-size:1.06em;margin-bottom:10px;padding:10px 14px;background:#e8f4f8;border-radius:8px;line-height:1.4}
+.box{display:inline-block;width:105px;height:40px;vertical-align:middle;margin-left:8px}
+.box input{border:2px solid #bdc3c7;border-radius:4px}
+.unit-sel{height:40px;vertical-align:middle;margin-left:8px;padding:0 10px;font-size:16px;border:2px solid #bdc3c7;border-radius:4px;background:#ebf5fb;color:#2c3e50}
+.unit-sel.correct{background:#d4edda;color:#155724;border-color:#27ae60}
+.unit-sel.incorrect{background:#f8d7da;color:#721c24;border-color:#c0392b}
+.coef{padding:0 130px}
+.coef table{margin-top:12px}
+#kbubble,#kbubble2{display:none;position:absolute;z-index:6;transform:translate(-50%,-50%);background:#fff8ee;border:2px solid #e67e22;border-radius:40px;padding:5px 11px;font-size:19px;font-weight:bold;color:#e67e22;white-space:nowrap}
+#kbubble .box{width:64px;height:34px;margin-left:5px}
+#kbubble2{border-color:#8e44ad;color:#8e44ad;background:#f6eefa}
+#stepText{text-align:center;color:#2c3e50;font-size:.94em}
+.expl{font-weight:normal;margin-top:6px;line-height:1.45}
+footer{margin-top:14px;text-align:center;font-size:.82em;color:#7f8c8d;border-top:1px solid #ddd;padding-top:6px}
+.seq-header{display:none;text-align:center;font-size:1.05em;font-weight:bold;color:#8e44ad;margin-bottom:6px;padding:6px 12px;background:#f4ecf8;border-radius:6px}
+.card{background:#fff;padding:18px;border-radius:8px;box-shadow:0 4px 6px rgba(0,0,0,.1);text-align:center;margin-bottom:12px}
+.card input{width:auto;max-width:260px;height:38px;border:2px solid #bdc3c7;border-radius:4px;text-align:left;padding:0 10px;display:inline-block;margin-left:8px;font-size:16px}
+.card p{line-height:1.6}
+#seqBtn button,#seqNext{background:#8e44ad}#seqBtn button:hover,#seqNext:hover{background:#732d91}
+.plain table{margin-top:10px}
+.opts{text-align:left;margin:14px auto;max-width:720px;font-size:.95em}
+.opts label{display:block;margin:6px 0;cursor:pointer}
+.opts input{width:auto;height:auto;display:inline-block;margin:0 8px 0 0;box-shadow:none;background:none}
+#seqBtn{display:flex;flex-direction:column;gap:10px;width:100%;max-width:520px}
+#seqBtn p{margin:0 0 4px;text-align:center;font-weight:600;color:#2c3e50}
+#seqBtn button{width:100%}
+.plain th{width:16%}
+.arrow-row td,.arrow-row th{border:none;background:none;height:auto;padding:0}
+.va{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;min-height:54px;font-weight:bold;font-size:17px;color:#e67e22}
+.va input{width:64px;height:38px;border:2px solid #bdc3c7;border-radius:4px;display:inline-block;font-size:18px}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <h1>Proportionnalité</h1>
+  <div class="controls">
+    <button id="checkBtn" style="display:none" onclick="check()">Vérifier</button>
+    <button id="seqNext" style="display:none" onclick="seqNext()">Exercice suivant</button>
+    <span id="quitWrap" style="display:none"><button id="quitBtn" style="background:#95a5a6" onclick="quitAsk(true)">Quitter le module</button><span id="quitAsk" style="display:none">Quitter ? <button style="background:#c0392b" onclick="showMenu()">Oui</button> <button style="background:#95a5a6" onclick="quitAsk(false)">Non</button></span></span>
+  </div>
+</div>
+<div id="menuWrap" class="menu-wrap">
+  <div id="seqBtn">
+    <p>Choisis un module d'entraînement :</p>
+    <button onclick="startSeq('A')">Reconnaître des situations de proportionnalité</button>
+    <button onclick="startSeq('B')">Compléter un tableau de proportionnalité</button>
+    <button onclick="startSeq('C')">Résoudre un problème lié à la proportionnalité</button>
+  </div>
+</div>
+<div id="seqHeader" class="seq-header"></div>
+<p class="instruction" id="instr"></p>
+<div class="exercise-area">
+  <div id="enonce"></div>
+  <svg id="svg"></svg>
+  <div id="tableContainer"></div>
+  <div id="kbubble"></div>
+  <div id="kbubble2"></div>
+  <div id="feedback" class="feedback"></div>
+  <div id="stepText" class="expl"></div>
+  <div id="stepBtns" style="text-align:center;margin-top:15px;display:none;gap:10px;justify-content:center">
+    <button id="prevStepBtn" onclick="prevStep()">Étape précédente</button>
+    <button id="nextStepBtn" onclick="nextStep()">Afficher l'étape 1</button>
+    <button id="altMethodBtn" style="display:none" onclick="toggleAltMethod()">Autre méthode</button>
+  </div>
+</div>
+<div id="bilan" class="card" style="display:none"></div>
+<footer>
+  Proportionnalité v1 - Arnaud DURAND - licence GPL<br>
+  Version modifiée (3 modules, reconnaissance par tableaux, retour à l'unité, coefficient) - distribuée sous la même licence GPL
+</footer>
+<script>
+// Pour fabriquer un paquet SCORM par module : 'A', 'B' ou 'C' (laisser vide sinon ; ?module=A fonctionne aussi)
+const FORCE_MODULE = '';
+const $ = id => document.getElementById(id);
+// x : plage des valeurs de la 1re ligne ; k : prix/coefficient entiers ; kd : coefficients décimaux réalistes ;
+// xDec : la 1re ligne peut être décimale ; max : valeur maximale de la 1re ligne dans les tableaux de linéarité
+const scenarios = [
+ {row1:"Masse de pommes (kg)",row2:"Prix (€)",t:"Si {X1} kg de pommes coûtent {Y1} €, quel est le prix de {X3} kg ?",x:[2,8],k:[2,3,4],kd:[1.5,2.5,3.5],xDec:true,max:50},
+ {row1:"Volume d'essence (L)",row2:"Prix (€)",t:"Si {X1} L d'essence coûtent {Y1} €, quel est le prix de {X3} L ?",x:[4,10],k:[2],kd:[1.6,1.8],xDec:true,max:60},
+ {row1:"Durée de location (h)",row2:"Coût (€)",t:"Si louer du matériel pendant {X1} h coûte {Y1} €, quel est le coût pour {X3} h ?",x:[2,8],k:[5,6,8,10],kd:[7.5,12.5],xDec:true,max:48},
+ {row1:"Nombre de stylos",row2:"Masse (g)",t:"Si {X1} stylos pèsent {Y1} g, quelle est la masse de {X3} stylos ?",x:[3,9],k:[5,6,7,8],kd:[4.5,5.5,6.5],xDec:false,max:100},
+ {row1:"Distance parcourue (km)",row2:"Temps (min)",t:"Si je mets {Y1} min pour parcourir {X1} km à vélo, combien de temps me faut-il pour parcourir {X3} km (à vitesse constante) ?",x:[2,8],k:[3,4,5],kd:[3.5,4.5],xDec:true,max:60},
+ {row1:"Nombre d'œufs",row2:"Nombre de crêpes",t:"Si avec {X1} œufs je peux faire {Y1} crêpes, combien de crêpes puis-je faire avec {X3} œufs ?",x:[2,5],k:[4,5,6],kd:[],xDec:false,max:30},
+ {row1:"Volume de peinture (L)",row2:"Surface peinte (m²)",t:"Avec {X1} L de peinture, on peint {Y1} m². Quelle surface peut-on peindre avec {X3} L ?",x:[2,6],k:[8,10,12],kd:[7.5,12.5],xDec:true,max:40}
+];
+scenarios.push(
+ {row1:"Nombre de cahiers",row2:"Prix (€)",t:"Si {X1} cahiers coûtent {Y1} €, quel est le prix de {X3} cahiers ?",x:[2,8],k:[2,3,4],kd:[1.2,1.5,2.5],xDec:false,max:60},
+ {row1:"Nombre de places de cinéma",row2:"Prix (€)",t:"Si {X1} places de cinéma coûtent {Y1} €, quel est le prix de {X3} places ?",x:[2,6],k:[7,8,9],kd:[7.5,8.5],xDec:false,max:40},
+ {row1:"Longueur sur la carte (cm)",row2:"Distance réelle (km)",t:"Sur une carte, {X1} cm représentent {Y1} km. Quelle distance réelle représentent {X3} cm ?",x:[2,8],k:[2,4,5],kd:[2.5,7.5],xDec:true,max:60},
+ {row1:"Durée d'écoulement (min)",row2:"Volume d'eau (L)",t:"Un robinet débite {Y1} L en {X1} min. Quel volume débite-t-il en {X3} min ?",x:[2,8],k:[3,4,6],kd:[1.5,2.5],xDec:true,max:60},
+ {row1:"Durée de travail (h)",row2:"Salaire (€)",t:"Pour {X1} h de travail, un salarié gagne {Y1} €. Combien gagne-t-il pour {X3} h ?",x:[2,8],k:[12,14,15],kd:[12.5,13.5],xDec:true,max:60}
+);
+[3, 5, 7, 8].forEach(i => scenarios[i].disc = true);          // grandeurs dénombrables (retour à l'unité)
+[0, 1, 2, 4, 6, 9, 10, 11].forEach(i => scenarios[i].cont = true);   // grandeurs continues (coefficient)
+scenarios.push(
+ {row1:"Longueur de tissu (m)",row2:"Prix (€)",t:"Un client achète {X1} m de tissu pour {Y1} €. Combien paiera-t-il pour {X3} m ?",x:[2,8],k:[4,6,8],kd:[3.5,4.5,6.5],xDec:true,max:50,cont:true},
+ {row1:"Masse de fromage (kg)",row2:"Prix (€)",t:"{X1} kg de fromage coûtent {Y1} €. Quel est le prix de {X3} kg ?",x:[1,5],k:[9,10,12],kd:[10.5,11.5],xDec:true,max:20,cont:true},
+ {row1:"Nombre de croissants",row2:"Prix (€)",t:"{X1} croissants coûtent {Y1} €. Quel est le prix de {X3} croissants ?",x:[3,7],k:[1],kd:[1.1,1.2,1.3,1.4],xDec:false,max:40,disc:true},
+ {row1:"Nombre de tickets de bus",row2:"Prix (€)",t:"Un carnet de {X1} tickets de bus coûte {Y1} €. Quel est le prix de {X3} tickets ?",x:[3,8],k:[2],kd:[1.5,1.7,1.9,2.5],xDec:false,max:40,disc:true},
+ {row1:"Nombre de bouteilles de jus",row2:"Volume (L)",t:"{X1} bouteilles de jus contiennent {Y1} L. Quel volume contiennent {X3} bouteilles ?",x:[3,8],k:[1],kd:[0.75,1.5],xDec:false,max:40,disc:true}
+);
+scenarios.push(
+ {row1:"Durée de marche (h)",row2:"Distance (km)",t:"Un randonneur marche pendant {X1} h et parcourt {Y1} km. Quelle distance parcourt-il en {X3} h (à allure constante) ?",x:[2,6],k:[4,5],kd:[3.5,4.5],xDec:true,max:30,cont:true},
+ {row1:"Carburant consommé (L)",row2:"Distance (km)",t:"Avec {X1} L de carburant, une voiture parcourt {Y1} km. Quelle distance parcourt-elle avec {X3} L ?",x:[3,9],k:[12,15],kd:[12.5,16.5],xDec:true,max:50,cont:true},
+ {row1:"Masse de farine (kg)",row2:"Prix (€)",t:"{X1} kg de farine coûtent {Y1} €. Quel est le prix de {X3} kg ?",x:[2,8],k:[1],kd:[1.2,1.4,1.8],xDec:true,max:25,cont:true},
+ {row1:"Masse de raisin (kg)",row2:"Prix (€)",t:"Au marché, {X1} kg de raisin coûtent {Y1} €. Quel est le prix de {X3} kg ?",x:[2,6],k:[3],kd:[3.2,3.6,4.8],xDec:true,max:20,cont:true},
+ {row1:"Nombre de photos imprimées",row2:"Prix (€)",t:"{X1} photos imprimées coûtent {Y1} €. Quel est le prix de {X3} photos ?",x:[10,30],k:[],kd:[0.15,0.25,0.35],xDec:false,max:100,disc:true},
+ {row1:"Nombre de tablettes de chocolat",row2:"Masse (g)",t:"{X1} tablettes de chocolat pèsent {Y1} g. Quelle est la masse de {X3} tablettes ?",x:[3,8],k:[100],kd:[75,125],xDec:false,max:40,disc:true},
+ {row1:"Nombre de livres",row2:"Masse (kg)",t:"{X1} livres identiques pèsent {Y1} kg. Quelle est la masse de {X3} livres ?",x:[3,9],k:[1],kd:[0.4,0.6,1.2],xDec:false,max:40,disc:true}
+);
+const LIN = [   // coefficients « inconfortables » (multiples de 0,25) : la linéarité est la méthode la plus simple
+ {row1:"Masse de pommes (kg)",row2:"Prix (€)",ks:[1.75,2.25,2.75,3.25]},
+ {row1:"Longueur de ruban (m)",row2:"Prix (€)",ks:[1.25,1.75,2.25,2.75]},
+ {row1:"Longueur de tissu (m)",row2:"Prix (€)",ks:[5.25,6.75,7.25]},
+ {row1:"Masse de fromage (kg)",row2:"Prix (€)",ks:[11.25,13.75,14.75]},
+ {row1:"Volume de peinture (L)",row2:"Prix (€)",ks:[8.75,11.25,13.75]},
+ {row1:"Durée de location (h)",row2:"Coût (€)",ks:[7.25,8.75,12.75]},
+ {row1:"Masse de raisin (kg)",row2:"Prix (€)",ks:[3.25,3.75,4.25]},
+ {row1:"Longueur de grillage (m)",row2:"Prix (€)",ks:[6.25,7.75,9.25]},
+ {row1:"Carburant consommé (L)",row2:"Distance (km)",ks:[12.5,13.5,16.5]},
+ {row1:"Durée de marche (h)",row2:"Distance (km)",ks:[3.5,4.5,5.5]}
+];
+const NP = [   // situations affines (non proportionnelles)
+ {row1:"Distance parcourue (km)",row2:"Prix de la course (€)",a:[3,4],b:[1.5,2],xs:[2,12],dec:true},
+ {row1:"Nombre de mois",row2:"Coût de l'abonnement (€)",a:[10,15],b:[5,8],xs:[2,12]},
+ {row1:"Durée de location (h)",row2:"Coût (€)",a:[5,10],b:[7.5,12.5],xs:[2,10],dec:true}
+];
+const PB = [   // problèmes réalistes : x = plage de la 1re grandeur, half = demi-valeurs permises, k = valeur pour 1 (réaliste), yd = décimales max de la 2e grandeur
+ {r1:"Nombre de personnes",r2:"Farine (g)",a:"Pour {X1} personnes, une recette de crêpes demande {Y1} g de farine.",d:"Quelle quantité de farine faut-il pour {X3} personnes ?",inv:"Avec {Y3} g de farine, pour combien de personnes peut-on faire cette recette ?",x:[4,6],half:false,k:[50,60,75,80],yd:0,max:20,recTargets:[3,6,7,8,9,10]},
+ {r1:"Nombre de personnes",r2:"Pommes de terre (g)",a:"Pour {X1} personnes, un gratin demande {Y1} g de pommes de terre.",d:"Quelle quantité de pommes de terre faut-il pour {X3} personnes ?",inv:"Avec {Y3} g de pommes de terre, pour combien de personnes peut-on préparer ce gratin ?",x:[4,6],half:false,k:[200,250,300],yd:0,max:20,recTargets:[3,6,7,8,9,10]},
+ {r1:"Masse de pommes (kg)",r2:"Prix (€)",a:"{X1} kg de pommes coûtent {Y1} €.",d:"Quel est le prix de {X3} kg de pommes ?",inv:"Avec {Y3} €, quelle masse de pommes peut-on acheter ?",u:"Au marché, un kilogramme de pommes coûte {K} €.",ud:"Quel est le prix de {X3} kg de pommes ?",x:[2,5],half:true,k:[1.8,2.2,2.4,2.8,3.2],yd:2,max:30},
+ {r1:"Masse de tomates (kg)",r2:"Prix (€)",a:"{X1} kg de tomates coûtent {Y1} €.",d:"Combien coûtent {X3} kg de tomates ?",inv:"Avec {Y3} €, quelle masse de tomates peut-on acheter ?",u:"Le kilogramme de tomates est vendu {K} €.",ud:"Combien coûtent {X3} kg de tomates ?",x:[2,5],half:true,k:[2.4,2.8,3.2,3.6],yd:2,max:30},
+ {r1:"Masse de comté (kg)",r2:"Prix (€)",a:"Chez le fromager, {X1} kg de comté coûtent {Y1} €.",d:"Quel est le prix de {X3} kg de comté ?",inv:"Avec {Y3} €, quelle masse de comté peut-on acheter ?",u:"Chez le fromager, le kilogramme de comté coûte {K} €.",ud:"Quel est le prix de {X3} kg de comté ?",x:[1,4],half:true,k:[14,16,18,22],yd:2,max:20},
+ {r1:"Longueur de tissu (m)",r2:"Prix (€)",a:"{X1} m de tissu coûtent {Y1} €.",d:"Quel est le prix de {X3} m de ce tissu ?",inv:"Avec {Y3} €, quelle longueur de tissu peut-on acheter ?",u:"Le mètre de tissu coûte {K} €.",ud:"Quel est le prix de {X3} m de tissu ?",x:[2,6],half:true,k:[6,8,9,12],yd:2,max:30},
+ {r1:"Durée de travail (h)",r2:"Salaire (€)",a:"Pour {X1} h de travail, un jardinier gagne {Y1} €.",d:"Combien gagne-t-il pour {X3} h de travail ?",inv:"Combien d'heures doit-il travailler pour gagner {Y3} € ?",u:"Un jardinier est payé {K} € de l'heure.",ud:"Combien gagne-t-il pour {X3} h de travail ?",x:[2,6],half:true,k:[11,12,12.5,14],yd:2,max:40},
+ {r1:"Carburant (L)",r2:"Distance (km)",a:"Une voiture parcourt {Y1} km avec {X1} L de carburant.",d:"Quelle distance parcourt-elle avec {X3} L ?",inv:"Combien de litres faut-il pour parcourir {Y3} km ?",x:[5,15],half:true,k:[16,18,20],yd:0,max:60},
+ {r1:"Volume de peinture (L)",r2:"Surface peinte (m²)",a:"Avec {X1} L de peinture, on peint {Y1} m² de mur.",d:"Quelle surface peut-on peindre avec {X3} L ?",inv:"Quel volume de peinture faut-il pour peindre {Y3} m² ?",x:[2,6],half:true,k:[8,10,12],yd:0,max:40},
+ {r1:"Distance (km)",r2:"Durée (min)",a:"Un cycliste roule à vitesse constante : il parcourt {X1} km en {Y1} min.",d:"Combien de temps met-il pour parcourir {X3} km ?",inv:"Quelle distance parcourt-il en {Y3} min ?",x:[3,10],half:true,k:[3,4,5,6],yd:0,max:40},
+ {r1:"Durée de marche (h)",r2:"Distance (km)",a:"Un randonneur marche à allure constante : il parcourt {Y1} km en {X1} h.",d:"Quelle distance parcourt-il en {X3} h ?",inv:"Combien de temps lui faut-il pour parcourir {Y3} km ?",x:[2,6],half:true,k:[3,4,5,6],yd:1,max:30},
+ {r1:"Durée (min)",r2:"Volume d'eau (L)",a:"Un robinet débite {Y1} L d'eau en {X1} min.",d:"Quel volume d'eau débite-t-il en {X3} min ?",inv:"Combien de temps faut-il pour remplir un bassin de {Y3} L ?",x:[3,10],half:false,k:[8,10,12],yd:0,max:40},
+ {r1:"Nombre de photos",r2:"Prix (€)",a:"{X1} photos imprimées coûtent {Y1} €.",d:"Quel est le prix de {X3} photos ?",inv:"Combien de photos peut-on imprimer avec {Y3} € ?",x:[10,40],half:false,k:[0.15,0.2,0.25,0.3],yd:2,max:100},
+ {r1:"Nombre de bouteilles",r2:"Prix (€)",a:"Un pack de {X1} bouteilles d'eau coûte {Y1} €.",d:"Quel est le prix de {X3} bouteilles ?",inv:"Combien de bouteilles peut-on acheter avec {Y3} € ?",x:[6,12],half:false,k:[0.35,0.45,0.5,0.75],yd:2,max:60}
+];
+function pickSc(f, pool = scenarios) {   // évite de répéter un contexte dans une même séquence
+  const all = pool.filter(f), fresh = all.filter(c => !seq.used.includes(c)), c = pick(fresh.length ? fresh : all);
+  seq.used.push(c); return c;
+}
+const gcd = (a, b) => b ? gcd(b, a % b) : a;
+const divides = (t, a) => Math.abs(t / a - Math.round(t / a)) < 1e-9;
+const linOK = (K, t) => K.some(a => divides(t, a) || divides(a, t)) || K.some(a => K.some(b => Math.abs(a + b - t) < 1e-9 || Math.abs(a - b - t) < 1e-9));
+const INSTR = {
+ 6:"Ce tableau est-il un tableau de proportionnalité ? Réponds par Oui ou par Non : si oui, donne le coefficient ; si non, complète les flèches pour justifier.",
+ 8:"Lis l'énoncé et trouve la réponse : tu choisis ta méthode."
+};
+let corrC = null, altState = null, recDec = '', mode, sol, steps, si, res, checked, kInfo, qDesc = '', curProc = 'lin', rec = null, expl = '', strictFails = 0;
+const isCoef = () => (mode === 7 && curProc === 'coef') || (mode === 6 && recDec === 'oui') || (mode === 8 && steps.some(s => s.type === 'coef' && s.sideBubble));
+
+const rnd = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+const pick = a => a[rnd(0, a.length - 1)];
+const ascii = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/œ/g, 'oe').replace(/€/g, 'EUR').replace(/²/g, '2')
+  .replace(/[^A-Za-z0-9.,:=\/|?-]+/g, '_').replace(/^_+|_+$/g, '');
+function describe(sc, C) {
+  const row = r => C.map(c => c[r] === null ? '' : (typeof c[r] === 'object' ? '?' : fmt(c[r]))).join('/');
+  return `${ascii(sc.row1)}:${row('x')}|${ascii(sc.row2)}:${row('y')}`;
+}
+const round = (v, d) => Number(Math.round(v + 'e' + d) + 'e-' + d);
+const exact2 = v => Math.abs(v * 100 - Math.round(v * 100)) < 1e-9;
+const exactProd2 = (x, k) => exact2(x * k) && Math.abs(round(x * k, 2) - x * k) < 1e-9;
+const fmt = v => v.toString().replace('.', ',');
+const unitOf = label => {
+  const m = String(label || '').match(/\(([^)]+)\)/);
+  return m ? m[1].trim() : '';
+};
+const withUnit = (valFmt, unit) => unit ? `${valFmt} ${unit}` : valFmt;
+
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = rnd(0, i); [a[i], a[j]] = [a[j], a[i]]; } }
+
+/* ---------- Construction du tableau ---------- */
+function cellHTML(spec, c, axis) {
+  if (spec === null) return '';
+  if (typeof spec === 'object') {
+    const id = `input_${c}_${axis}`;
+    sol[id] = spec.val;
+    return `<input type="text" id="${id}" class="ex-input" autocomplete="off" oninput="this.value=this.value.replace('.',',')">`;
+  }
+  return fmt(spec);
+}
+function buildTable(sc, C) {
+  qDesc = describe(sc, C);
+  let a = `<tr><th>${sc.row1}</th>`, b = `<tr><th>${sc.row2}</th>`;
+  C.forEach((c, i) => {
+    a += `<td data-col-idx="${i}" id="c_${i}_x">${cellHTML(c.x, i, 'x')}</td>`;
+    b += `<td id="c_${i}_y">${cellHTML(c.y, i, 'y')}</td>`;
+  });
+  $('tableContainer').innerHTML = `<table>${a}</tr>${b}</tr></table>`;
+}
+const inBox = id => `<span class="box" id="${id}box"><input type="text" id="${id}" class="ex-input" autocomplete="off" oninput="this.value=this.value.replace('.',',')"></span>`;
+
+/* ---------- Génération ---------- */
+function gen() {
+  sol = {}; steps = []; si = 0; res = {}; checked = false; kInfo = null; recDec = '';
+  $('stepBtns').style.display = 'none';
+  $('svg').innerHTML = '';
+  $('feedback').className = 'feedback';
+  $('feedback').innerHTML = '';
+  $('tableContainer').style.display = 'block';
+  $('enonce').style.display = 'none';
+  $('stepText').innerHTML = '';
+  $('kbubble').style.display = 'none';
+  $('kbubble2').style.display = 'none';
+  altState = null;
+  $('altMethodBtn').style.display = 'none';
+  mode = seqMode;
+  curProc = mode === 7 ? seq.procs[seq.i] : 'lin';
+  expl = '';
+  $('tableContainer').className = isCoef() ? 'coef' : '';
+  $('instr').innerText = INSTR[mode] || '';
+  if (mode === 6) return genRec();
+  if (mode === 7) return genB();
+  return genC();
+}
+
+function genCoef(sc, strict) {
+  if (strict) sc = pickSc(s => s.cont);
+  const ksPool = [...sc.kd, ...sc.k].filter(v => v > 1);
+  const kdPool = sc.kd.filter(v => v > 1);
+  const kPool = sc.k.filter(v => v > 1);
+  const k = pick(kdPool.length && (!kPool.length || Math.random() < .7) ? kdPool : (kPool.length ? kPool : ksPool));
+  let C = null, a, b, j, o;
+  for (let n = 0; n < 600; n++) {
+    const xs = [];
+    while (xs.length < 4) { const x = rnd(Math.max(2, sc.x[0]), sc.x[1] + (strict ? 9 : 5)); if (!xs.includes(x)) xs.push(x); }
+    xs.sort((p, q) => p - q);
+    if (!xs.every(x => exactProd2(x, k))) continue;
+    const cand = xs.map(x => ({x, y: round(x * k, 2)}));
+    a = rnd(0, 3);
+    do { b = rnd(0, 3); } while (b === a);
+    [j, o] = [0, 1, 2, 3].filter(i => i !== a && i !== b);
+    if (!strict || (!linOK([cand[j].x, cand[o].x], cand[b].x) && !linOK([cand[j].y, cand[o].y], cand[a].y))) {
+      C = cand;
+      break;
+    }
+    if (n === 599) strictFails++;
+  }
+  if (!C) {
+    const fallbackK = 2.5;
+    C = [3, 5, 7, 11].map(x => ({x, y: round(x * fallbackK, 2)}));
+    a = 2; b = 3; j = 0; o = 1;
+    kInfo = {k: fallbackK, j, a, b, C};
+  } else {
+    kInfo = {k, j, a, b, C};
+  }
+  const activeK = kInfo.k;
+  const shown = C.map(c => ({x: c.x, y: c.y}));
+  shown[a].x = {val: C[a].x};
+  shown[b].y = {val: C[b].y};
+  buildTable(sc, shown);
+  sol.kin = activeK;
+  $('kbubble').style.display = 'block';
+  $('kbubble').innerHTML = `× ${inBox('kin')}`;
+  $('kbubble2').innerHTML = `÷ ${fmt(activeK)}`;
+  steps = [
+    {target: j, type: 'coef', dir: 'down', label: [`× ${fmt(activeK)}`, `(${fmt(C[j].y)} ÷ ${fmt(C[j].x)})`], cells: [{axis: 'k', val: activeK, uid: 'kin'}],
+     text: `<b>Étape 1</b> – Colonne ${j + 1} (déjà complète) : ${fmt(C[j].y)} ÷ ${fmt(C[j].x)} = ${fmt(activeK)}. Le coefficient de proportionnalité est ${fmt(activeK)}.`},
+    {target: b, type: 'coef', dir: 'down', label: `× ${fmt(activeK)}`, cells: [{axis: 'y', val: C[b].y}],
+     text: `<b>Étape 2</b> – Colonne ${b + 1} : on multiplie par le coefficient : ${fmt(C[b].x)} × ${fmt(activeK)} = ${fmt(C[b].y)}`},
+    {target: a, type: 'coefdiv', cells: [{axis: 'x', val: C[a].x}],
+     text: `<b>Étape 3</b> – Colonne ${a + 1} : on divise par le coefficient (flèche de gauche) : ${fmt(C[a].y)} ÷ ${fmt(activeK)} = ${fmt(C[a].x)}`}
+  ];
+  if (strict) {
+    $('enonce').style.display = 'block';
+    $('enonce').innerHTML = `<b>En utilisant le coefficient de proportionnalité</b>, complète ce tableau de proportionnalité.`;
+  }
+  redraw();
+}
+
+/* ---------- Module A : reconnaître une situation de proportionnalité ---------- */
+const arrCell = i => `<td><div class="va"><svg width="20" height="44" viewBox="0 0 22 64"><path d="M11 2V50" stroke="#e67e22" stroke-width="2.5" fill="none"/><polygon points="4,48 18,48 11,62" fill="#e67e22"/></svg><span>× <span id="arrv_${i}"><input type="text" id="arr_${i}" class="ex-input" autocomplete="off" oninput="this.value=this.value.replace('.',',')"></span></span></div></td>`;
+function genRec() {
+  const t = seq.qa[seq.i];
+  let sc, xs, ys, k = null;
+  const draw = (lo, hi, dec) => { const a = []; while (a.length < 4) { const x = rnd(lo, hi) - (dec && Math.random() < .5 ? .5 : 0); if (!a.includes(x)) a.push(x); } return a.sort((p, q) => p - q); };
+  sc = pickSc(c => c.cont);
+  const kdPool = sc.kd.filter(v => v !== 1), kPool = sc.k.filter(v => v !== 1);
+  k = pick(kdPool.length && (!kPool.length || Math.random() < .7) ? kdPool : kPool);
+  let c, guard = 0, ok = false;
+  do {
+    xs = draw(sc.x[0], sc.x[1] + 4, sc.xDec);
+    if (!xs.every(x => exactProd2(x, k))) continue;
+    ys = xs.map(x => round(x * k, 2));
+    if (t === 'tp') { ok = true; break; }
+    c = pick([1, 2, 2, 3, 3]);
+    ys[c] = round(ys[c] + pick([-2, -1, -.5, .5, 1, 2]), 2);
+    ok = ys[c] > 0 && exact2(ys[c] / xs[c]) && Math.abs(ys[c] / xs[c] - k) > 1e-6;
+  } while (!ok && ++guard < 400);
+  const qs = xs.map((x, i) => round(ys[i] / x, 2)), prop = t === 'tp';
+  const lines = xs.map((x, i) => `${fmt(ys[i])} ÷ ${fmt(x)} = ${fmt(qs[i])}`).join(' ; ');
+  rec = {prop, k, qs, expl: prop ? `Tous les quotients sont égaux : ${lines}. Le coefficient de proportionnalité est ${fmt(k)}.`
+    : `Les quotients ne sont pas tous égaux : ${lines}. Ce n'est pas un tableau de proportionnalité.`};
+  qDesc = describe(sc, xs.map((x, i) => ({x, y: ys[i]})));
+  $('tableContainer').className = 'plain';
+  $('tableContainer').innerHTML = `<table><tr><th>${sc.row1}</th>${xs.map((x, i) => `<td id="c_${i}_x">${fmt(x)}</td>`).join('')}</tr><tr class="arrow-row" id="arrRow" style="display:none"><th></th>${xs.map((x, i) => arrCell(i)).join('')}</tr><tr><th>${sc.row2}</th>${ys.map((y, i) => `<td id="c_${i}_y">${fmt(y)}</td>`).join('')}</tr></table>`;
+  $('kbubble').innerHTML = '× ' + inBox('kin');
+  $('enonce').style.display = 'block';
+  $('enonce').innerHTML = `<div>Ce tableau est-il un tableau de proportionnalité ?</div>
+    <div class="opts" style="text-align:center"><label style="display:inline;margin-right:24px"><input type="radio" name="dec" id="dec_oui" onchange="recSel()"> Oui</label><label style="display:inline"><input type="radio" name="dec" id="dec_non" onchange="recSel()"> Non</label></div>
+    <div id="arrMsg" style="display:none;margin-top:10px;font-size:.9em">Calcule le coefficient des colonnes (valeur du bas ÷ valeur du haut) jusqu'à trouver deux coefficients différents.</div>`;
+}
+function recSel() {
+  recDec = $('dec_oui').checked ? 'oui' : 'non';
+  $('tableContainer').className = recDec === 'oui' ? 'plain coef' : 'plain';
+  $('kbubble').style.display = recDec === 'oui' ? 'block' : 'none';
+  $('arrRow').style.display = recDec === 'non' ? 'table-row' : 'none';
+  $('arrMsg').style.display = recDec === 'non' ? 'block' : 'none';
+  redraw();
+}
+function checkRec() {
+  if (checked) return;
+  const dec = recDec, fb = $('feedback'), err = m => { fb.className = 'feedback error'; fb.innerHTML = m; };
+  if (!dec) return err('Réponds par Oui ou par Non.');
+  const vals = (dec === 'oui' ? ['kin'] : [0, 1, 2, 3].map(i => 'arr_' + i)).map(id => $(id).value.trim()), filled = vals.filter(Boolean);
+  const num = v => parseFloat(v.replace(',', '.')), exp = rec.prop ? 'oui' : 'non', okD = dec === exp;
+  const good = (v, q) => v && Math.abs(num(v) - q) < 0.001, allGood = vals.every((v, i) => !v || good(v, rec.qs[i]));
+  const diff = new Set(filled.map(num)).size > 1;
+  if (dec === 'oui' && !filled.length) return err('Donne le coefficient de proportionnalité.');
+  if (dec === 'non' && filled.length < 2) return err('Calcule au moins deux coefficients (valeur du bas ÷ valeur du haut) pour justifier.');
+  if (dec === 'non' && filled.length < 4 && allGood && !diff) return err('Ces coefficients sont égaux : continue avec une autre colonne !');
+  checked = true;
+  const okJ = okD && (rec.prop ? good(vals[0], rec.k) : allGood && diff);
+  res = {
+    decision: {status: okD ? 'correct' : 'incorrect', userVal: dec, expectedVal: exp},
+    justification: {status: okJ ? 'correct' : 'incorrect', userVal: filled.join(' ; '), expectedVal: (rec.prop ? [rec.k] : rec.qs).map(fmt).join(' ; ')}
+  };
+  const shown = (el, user, val, bad) => el.innerHTML = bad
+    ? `<div class="correction-value"><span class="crossed">${esc(user || '(vide)')}</span><span class="valid">${fmt(val)}</span></div>` : `<span class="valid">${fmt(val)}</span>`;
+  ['dec_oui', 'dec_non'].forEach(id => $(id).disabled = true);
+  $('arrMsg').style.display = 'none';
+  if (rec.prop) {
+    recDec = 'oui'; $('tableContainer').className = 'plain coef'; $('kbubble').style.display = 'block'; $('arrRow').style.display = 'none'; redraw();
+    shown($('kinbox'), dec === 'oui' ? vals[0] : '', rec.k, !okJ);
+  } else {
+    recDec = ''; $('tableContainer').className = 'plain'; $('kbubble').style.display = 'none'; $('arrRow').style.display = 'table-row'; redraw();
+    rec.qs.forEach((q, i) => shown($('arrv_' + i), dec === 'non' ? vals[i] : '', q, dec === 'non' && vals[i] && !good(vals[i], q)));
+  }
+  fb.className = 'feedback ' + (okD && okJ ? 'success' : 'error');
+  fb.innerHTML = (okD && okJ ? 'Bravo !' : 'Voici la correction :') + `<div class="expl">Réponse : <b>${exp}</b>. ${rec.expl}</div>`;
+  $('stepBtns').style.display = 'none';
+  seqRecord(2);
+}
+
+/* ---------- Module B : résoudre une situation de proportionnalité ---------- */
+function genB() {
+  $('instr').innerText = {lin: "Dans la bulle, écris le coefficient de linéarité : le nombre par lequel on multiplie la 1re colonne pour obtenir la 3e.",
+    uni: "Cherche d'abord la valeur pour 1, puis la valeur de la dernière colonne.", coef: "Trouve le coefficient de proportionnalité (dans la bulle), puis complète le tableau."}[curProc];
+  if (curProc === 'lin') return genLinB();
+  if (curProc === 'uni') return genUniB();
+  return genCoef(null, true);
+}
+function genLinB() {
+  const LIN_QUARTER = LIN.filter(s => s.ks.some(v => Math.abs((v * 4) % 2) === 1));
+  const sc = pickSc(() => true, LIN_QUARTER.length ? LIN_QUARTER : LIN);
+  const ksQuarter = sc.ks.filter(v => Math.abs((v * 4) % 2) === 1);
+  let a, b, m, u, X, k, y1, y2, y3, y4, ok = false, n = 0;
+  do {
+    u = pick([4, 8, 12]);
+    k = pick(ksQuarter.length ? ksQuarter : sc.ks);
+    a = pick([1, 2]);
+    b = pick([1, 2, 3].filter(v => v !== a));
+    m = pick([4, 6]);
+    X = [u * a, u * b, m * u * a, (m / 2) * u * a].map(v => round(v, 2));
+    y1 = round(X[0] * k, 2);
+    y2 = round(X[1] * k, 2);
+    y3 = round(m * y1, 2);
+    y4 = round(y3 / 2, 2);
+    ok = new Set(X).size === 4 &&
+      exactProd2(X[0], k) && exactProd2(X[1], k) && exactProd2(X[2], k) && exactProd2(X[3], k) &&
+      Math.abs(y3 - X[2] * k) < 1e-9 &&
+      Math.abs(y4 - X[3] * k) < 1e-9;
+  } while (!ok && ++n < 300);
+  if (!ok) {
+    k = 1.75; u = 4; a = 1; b = 3; m = 4;
+    X = [4, 12, 16, 8];
+    y1 = 7; y2 = 21; y3 = 28; y4 = 14;
+  }
+  buildTable(sc, [
+    {x: X[0], y: y1},
+    {x: X[1], y: y2},
+    {x: X[2], y: {val: y3}},
+    {x: X[3], y: {val: y4}}
+  ]);
+  sol.kin = m;
+  $('kbubble').style.display = 'block';
+  $('kbubble').innerHTML = '× ' + inBox('kin');
+  steps = [
+    {target: 2, type: 'fill', cells: [{axis: 'k', val: m, uid: 'kin'}, {axis: 'y', val: y3}],
+     text: `<b>Étape 1</b> – ${fmt(X[2])} = ${m} × ${fmt(X[0])}, donc on multiplie aussi par ${m} : ${m} × ${fmt(y1)} = ${fmt(y3)}.`},
+    {target: 3, type: 'scalar', sources: [2], label: '÷ 2', cells: [{axis: 'y', val: y4}],
+     text: `<b>Étape 2</b> – ${fmt(X[3])} est la moitié de ${fmt(X[2])} (${fmt(X[2])} ÷ 2), donc on prend la moitié : ${fmt(y3)} ÷ 2 = ${fmt(y4)}.`}
+  ];
+  $('enonce').style.display = 'block';
+  $('enonce').innerHTML = `<b>En utilisant la linéarité</b>, complète ce tableau de proportionnalité.`;
+  redraw();
+}
+function genUniB() {
+  const validDisc = scenarios.filter(c => c.disc && [...c.k, ...c.kd].some(v => v !== 1));
+  const sc = pickSc(c => c.disc && [...c.k, ...c.kd].some(v => v !== 1), validDisc);
+  const kdValid = sc.kd.filter(v => v !== 1);
+  const kValid = sc.k.filter(v => v !== 1);
+  const k = pick(kdValid.length && (!kValid.length || Math.random() < .7) ? kdValid : kValid);
+  let x1, x3, y1, y3, ok = false, n = 0;
+  do {
+    x1 = rnd(Math.max(3, sc.x[0]), sc.x[1]);
+    x3 = rnd(Math.max(4, sc.x[0] + 1), sc.x[1] + 7);
+    y1 = round(x1 * k, 2);
+    y3 = round(x3 * k, 2);
+    ok = x1 >= 3 && x3 >= 4 && x3 !== x1 && gcd(x1, x3) === 1 &&
+      Math.abs(k - 1) > 1e-9 && Math.abs(y1 - x1) > 1e-9 &&
+      exactProd2(x1, k) && exactProd2(x3, k);
+  } while (!ok && ++n < 400);
+  if (!ok) {
+    x1 = 4; x3 = 7; y1 = round(4 * k, 2); y3 = round(7 * k, 2);
+  }
+  buildTable(sc, [{x: x1, y: y1}, {x: 1, y: {val: k}}, {x: x3, y: {val: y3}}]);
+  steps = [
+    {target: 1, type: 'scalar', sources: [0], label: `÷ ${x1}`, cells: [{axis: 'y', val: k}]},
+    {target: 2, type: 'scalar', sources: [1], label: `× ${x3}`, cells: [{axis: 'y', val: y3}]}
+  ];
+  $('enonce').style.display = 'block';
+  $('enonce').innerHTML = `${sc.t.replace('{X1}', fmt(x1)).replace('{Y1}', fmt(y1)).replace('{X3}', fmt(x3))}<br><b>En passant par l'unité</b>, complète ce tableau de proportionnalité.`;
+}
+
+/* ---------- Module C : problèmes, méthode libre ---------- */
+function genC() {
+  const [mt, t] = seq.pm[seq.i], dirc = t === 'dir', sc = pickSc(c => mt !== 'k1' || c.u, PB);
+  const al = v => sc.half ? Math.abs(v * 2 - Math.round(v * 2)) < 1e-9 : Math.abs(v - Math.round(v)) < 1e-9;
+  const yk = v => Math.abs(v * 10 ** sc.yd - Math.round(v * 10 ** sc.yd)) < 1e-6;
+  const [lo, hi] = sc.x, X = (a, b) => sc.half ? rnd(a * 2, b * 2) / 2 : rnd(a, b);
+  let k, x1, x3, y1, y3, m = 0, xh = 0, yh = 0, kind, n = 0, good = false;
+  do {
+    k = pick(sc.k); x1 = X(lo, hi); y1 = round(x1 * k, 2);
+    if (mt === 'k1') {
+      x1 = 1; y1 = k;
+      x3 = round(rnd(18, 95) / 10, 1);
+      if (Math.abs(x3 - Math.round(x3)) < 1e-9) x3 = round(x3 + 0.5, 1);
+      y3 = round(x3 * k, 2);
+      good = exact2(x3 * k) && yk(y3);
+      continue;
+    }
+    if (mt === 'lin') {
+      kind = pick(['half', 'half', 'div', 'mult']);
+      m = kind === 'mult' ? pick([3, 4]) : kind === 'div' ? pick([2, 4]) : 2;
+      x3 = kind === 'mult' ? x1 * m : kind === 'div' ? x1 / m : x1 * 1.5; xh = x1 / 2;
+    } else if (x1 === 4 && Array.isArray(sc.recTargets)) {
+      const candT = sc.recTargets.filter(v => v !== x1 && v <= sc.max);
+      x3 = candT.length ? pick(candT) : X(lo + 1, hi + 5);
+    } else x3 = X(lo + 1, hi + 5);
+    x3 = round(x3, 2); y3 = round(x3 * k, 2); yh = round(y1 / 2, 2);
+    good = al(x1) && al(x3) && x3 > 1 && x3 !== x1 && x3 <= sc.max && yk(y1) && yk(y3) && x1 > 1 &&
+      (mt === 'lin'
+        ? (kind === 'half' ? (al(xh) && yk(yh)) : (kind === 'div' || m <= 4))
+        : (!linOK([dirc ? x1 : y1], dirc ? x3 : y3) && Math.abs(x3 / x1 - 1.5) > 1e-9 && gcd(Math.round(x1 * (sc.half ? 2 : 1)), Math.round(x3 * (sc.half ? 2 : 1))) === 1));
+  } while (++n < 900 && !good);
+  const f = str => str.replace('{X1}', fmt(x1)).replace('{Y1}', fmt(y1)).replace('{X3}', fmt(x3)).replace('{Y3}', fmt(y3)).replace('{K}', fmt(k));
+  const stmt = mt === 'k1' ? f(sc.u + ' ' + sc.ud) : f(sc.a + ' ' + (dirc ? sc.d : sc.inv)), ans = dirc ? y3 : x3;
+  const col = (x, y) => ({x, y}), tgt = dirc ? {axis: 'y', val: y3} : {axis: 'x', val: x3}, last = dirc ? col(x3, null) : col(null, y3);
+  const coefVal = round(y1 / x1, 4);
+  const coefFmt = fmt(coefVal);
+  const u1 = unitOf(sc.r1), u2 = unitOf(sc.r2);
+  const coefUnitDesc = u2 && u1 ? `${coefFmt} ${u2} par ${u1}` : coefFmt;
+  const makeCoefCorr = () => {
+    const cC = [col(x1, y1), last];
+    const cSt = [{
+      target: 1,
+      type: 'coef',
+      sideBubble: true,
+      dir: dirc ? 'down' : 'up',
+      coefVal,
+      coefFmt,
+      coefUnitDesc,
+      label: [`× ${coefFmt}`, `(${withUnit(fmt(y1), u2)} ÷ ${withUnit(fmt(x1), u1)})`],
+      cells: [tgt],
+      tx: dirc
+        ? `Coefficient de proportionnalité : ${withUnit(fmt(y1), u2)} ÷ ${withUnit(fmt(x1), u1)} = ${coefUnitDesc}, donc ${withUnit(fmt(x3), u1)} × ${coefFmt} = ${withUnit(fmt(y3), u2)}.`
+        : `Coefficient de proportionnalité : ${withUnit(fmt(y1), u2)} ÷ ${withUnit(fmt(x1), u1)} = ${coefUnitDesc}, donc ${withUnit(fmt(y3), u2)} ÷ ${coefFmt} = ${withUnit(fmt(x3), u1)}.`
+    }];
+    return {
+      label: 'Coefficient de proportionnalité',
+      C: cC,
+      st: cSt,
+      expl: `Coefficient de proportionnalité : ${withUnit(fmt(y1), u2)} ÷ ${withUnit(fmt(x1), u1)} = ${coefUnitDesc}, donc ${dirc ? `${withUnit(fmt(x3), u1)} × ${coefFmt} = ${withUnit(fmt(y3), u2)}` : `${withUnit(fmt(y3), u2)} ÷ ${coefFmt} = ${withUnit(fmt(x3), u1)}`}.`
+    };
+  };
+
+  let C, st, label;
+  const useMainCoef = (seq.i === 4) && !dirc;
+  if (useMainCoef) {
+    const mc = makeCoefCorr();
+    label = mc.label; C = mc.C; st = mc.st;
+  } else if (mt === 'k1') {
+    label = 'Prix pour 1'; C = [col(1, k), col(x3, null)];
+    st = [{target: 1, type: 'scalar', sources: [0], label: `× ${fmt(x3)}`, cells: [tgt], tx: `Pour 1 : ${fmt(k)}. Donc pour ${fmt(x3)} : ${fmt(x3)} × ${fmt(k)} = ${fmt(y3)}.`}];
+  } else if (mt === 'lin' && kind !== 'half') {
+    label = 'Linéarité'; C = [col(x1, y1), last];
+    const mu = kind === 'mult';
+    st = [{target: 1, type: 'scalar', sources: [0], label: `${mu ? '×' : '÷'} ${m}`, cells: [tgt], tx: mu
+      ? (dirc ? `${fmt(x3)} = ${m} × ${fmt(x1)}, donc ${m} × ${fmt(y1)} = ${fmt(y3)}.` : `${fmt(y3)} = ${m} × ${fmt(y1)}, donc ${m} × ${fmt(x1)} = ${fmt(x3)}.`)
+      : (dirc ? `${fmt(x1)} = ${m} × ${fmt(x3)}, donc ${fmt(y1)} ÷ ${m} = ${fmt(y3)}.` : `${fmt(y1)} = ${m} × ${fmt(y3)}, donc ${fmt(x1)} ÷ ${m} = ${fmt(x3)}.`)}];
+  } else if (mt === 'lin') {
+    label = 'Linéarité'; C = [col(x1, y1), col(null, null), last];
+    st = [{target: 1, type: 'scalar', sources: [0], label: '÷ 2', cells: [{axis: 'x', val: xh}, {axis: 'y', val: yh}], tx: `On prend la moitié : ${fmt(x1)} ÷ 2 = ${fmt(xh)} et ${fmt(y1)} ÷ 2 = ${fmt(yh)}.`},
+      {target: 2, type: 'add', sources: [0, 1], label: 'Col 1 + Col 2', cells: [tgt], tx: dirc
+        ? `${fmt(x3)} = ${fmt(x1)} + ${fmt(xh)}, donc ${fmt(y1)} + ${fmt(yh)} = ${fmt(y3)}.` : `${fmt(y3)} = ${fmt(y1)} + ${fmt(yh)}, donc ${fmt(x1)} + ${fmt(xh)} = ${fmt(x3)}.`}];
+  } else {
+    label = "Retour à l'unité"; C = [col(x1, y1), col(1, null), last];
+    st = [{target: 1, type: 'scalar', sources: [0], label: `÷ ${fmt(x1)}`, cells: [{axis: 'y', val: k}], tx: `Pour ${withUnit('1', u1)} : ${withUnit(fmt(y1), u2)} ÷ ${fmt(x1)} = ${withUnit(fmt(k), u2)}.`},
+      dirc ? {target: 2, type: 'scalar', sources: [1], label: `× ${fmt(x3)}`, cells: [tgt], tx: `Pour ${withUnit(fmt(x3), u1)} : ${withUnit(fmt(k), u2)} × ${fmt(x3)} = ${withUnit(fmt(y3), u2)}. (Coefficient : ${coefUnitDesc})`}
+           : {target: 2, type: 'sub', sources: [1], label: [`× ${fmt(x3)}`, `(${withUnit(fmt(y3), u2)} ÷ ${withUnit(fmt(k), u2)})`], cells: [tgt], tx: `${withUnit(fmt(y3), u2)} ÷ ${withUnit(fmt(k), u2)} = ${withUnit(fmt(x3), u1)} (soit × ${fmt(x3)} depuis ${withUnit('1', u1)} ; coefficient : ${coefUnitDesc}).`}];
+  }
+  let alt = null;
+  if (useMainCoef) {
+    const unitFmt = fmt(k);
+    const altC = [col(x1, y1), col(1, null), last];
+    const altSt = [
+      {target: 1, type: 'scalar', sources: [0], label: `÷ ${fmt(x1)}`, cells: [{axis: 'y', val: k}],
+       tx: `Pour ${withUnit('1', u1)} : ${withUnit(fmt(y1), u2)} ÷ ${fmt(x1)} = ${withUnit(unitFmt, u2)}.`},
+      {target: 2, type: 'sub', sources: [1], label: [`× ${fmt(x3)}`, `(${withUnit(fmt(y3), u2)} ÷ ${withUnit(unitFmt, u2)})`], cells: [tgt],
+       tx: `${withUnit(fmt(y3), u2)} ÷ ${withUnit(unitFmt, u2)} = ${withUnit(fmt(x3), u1)} (soit × ${fmt(x3)} depuis ${withUnit('1', u1)} ; coefficient : ${coefUnitDesc}).`}
+    ];
+    alt = {
+      label: "Retour à l'unité",
+      C: altC,
+      st: altSt,
+      expl: "Retour à l'unité : " + altSt.map(s => s.tx).join(' ')
+    };
+  } else if (mt === 'lin' || mt === 'k1') {
+    const unitK = round(y1 / x1, 4);
+    const unitFmt = fmt(unitK);
+    const altC = [col(x1, y1), col(1, null), last];
+    const altSt = [
+      {target: 1, type: 'scalar', sources: [0], label: `÷ ${fmt(x1)}`, cells: [{axis: 'y', val: unitK}],
+       tx: `Pour ${withUnit('1', u1)} : ${withUnit(fmt(y1), u2)} ÷ ${fmt(x1)} = ${withUnit(unitFmt, u2)}.`},
+      dirc
+        ? {target: 2, type: 'scalar', sources: [1], label: `× ${fmt(x3)}`, cells: [tgt],
+           tx: `Pour ${withUnit(fmt(x3), u1)} : ${withUnit(unitFmt, u2)} × ${fmt(x3)} = ${withUnit(fmt(y3), u2)}. (Coefficient : ${coefUnitDesc})`}
+        : {target: 2, type: 'sub', sources: [1], label: [`× ${fmt(x3)}`, `(${withUnit(fmt(y3), u2)} ÷ ${withUnit(unitFmt, u2)})`], cells: [tgt],
+           tx: `${withUnit(fmt(y3), u2)} ÷ ${withUnit(unitFmt, u2)} = ${withUnit(fmt(x3), u1)} (soit × ${fmt(x3)} depuis ${withUnit('1', u1)} ; coefficient : ${coefUnitDesc}).`}
+    ];
+    alt = {
+      label: "Retour à l'unité",
+      C: altC,
+      st: altSt,
+      expl: "Retour à l'unité : " + altSt.map(s => s.tx).join(' ')
+    };
+  } else if (kind === 'mult' || kind === 'div') {
+    const mu = kind === 'mult';
+    const altC = [col(x1, y1), last];
+    const altSt = [{
+      target: 1, type: 'scalar', sources: [0], label: `${mu ? '×' : '÷'} ${m}`, cells: [tgt],
+      tx: mu
+        ? (dirc ? `${fmt(x3)} = ${m} × ${fmt(x1)}, donc ${m} × ${fmt(y1)} = ${fmt(y3)}.` : `${fmt(y3)} = ${m} × ${fmt(y1)}, donc ${m} × ${fmt(x1)} = ${fmt(x3)}.`)
+        : (dirc ? `${fmt(x1)} = ${m} × ${fmt(x3)}, donc ${fmt(y1)} ÷ ${m} = ${fmt(y3)}.` : `${fmt(y1)} = ${m} × ${fmt(y3)}, donc ${fmt(x1)} ÷ ${m} = ${fmt(x3)}.`)
+    }];
+    alt = {
+      label: 'Linéarité',
+      C: altC,
+      st: altSt,
+      expl: 'Linéarité : ' + altSt.map(s => s.tx).join(' ')
+    };
+  } else {
+    alt = makeCoefCorr();
+  }
+  expl = `${label} : ` + st.map(s => s.tx).join(' ');
+  const expUnit = dirc ? u2 : u1;
+  const unitChoices = Array.from(new Set([u1, u2].filter(Boolean)));
+  shuffle(unitChoices);
+  let unitHTML = '';
+  if (expUnit && unitChoices.length) {
+    sol.ans_unit = expUnit;
+    const opts = unitChoices.map(u => `<option value="${esc(u)}">${esc(u)}</option>`).join('');
+    unitHTML = `<select id="ans_unit" class="unit-sel"><option value="">— Unité —</option>${opts}</select>`;
+  }
+  sol = {ans, ...(expUnit && unitChoices.length ? {ans_unit: expUnit} : {})};
+  steps = [];
+  corrC = {S: {row1: sc.r1, row2: sc.r2}, C, st, expl, alt};
+  qDesc = ascii(stmt);
+  $('tableContainer').innerHTML = ''; $('tableContainer').style.display = 'none';
+  $('enonce').style.display = 'block';
+  $('enonce').innerHTML = `<div style="margin-bottom:10px"><strong>Énoncé :</strong> ${stmt}</div><strong>Réponse :</strong>${inBox('ans')}${unitHTML}`;
+}
+
+/* ---------- Vérification et correction ---------- */
+function setCorr(el, id, val) {
+  const r = res[id];
+  el.innerHTML = r && r.status === 'incorrect'
+    ? `<div class="correction-value"><span class="crossed">${r.userVal.trim() === '' ? '(vide)' : esc(r.userVal)}</span><span class="valid">${fmt(val)}</span></div>`
+    : `<span class="valid">${fmt(val)}</span>`;
+}
+
+function check() {
+  if (checked) return;
+  if (mode === 6) return checkRec();
+  if (mode === 8 && $('ans_unit') && !$('ans_unit').value) {
+    const fb = $('feedback');
+    fb.className = 'feedback error';
+    fb.innerHTML = "Choisis l'unité de ta réponse dans la liste déroulante.";
+    return;
+  }
+  let ok = true, n = 0;
+  res = {};
+  for (const [id, exp] of Object.entries(sol)) {
+    const inp = $(id);
+    if (!inp) continue;
+    n++;
+    let good = false, userVal = inp.value;
+    if (id === 'ans_unit') {
+      good = inp.value === exp;
+      userVal = inp.value || '(aucune)';
+    } else {
+      const v = parseFloat(inp.value.replace(',', '.'));
+      good = !isNaN(v) && Math.abs(v - exp) < 0.001;
+    }
+    inp.classList.add(good ? 'correct' : 'incorrect');
+    inp.disabled = true;
+    if (!good) ok = false;
+    res[id] = {status: good ? 'correct' : 'incorrect', userVal, expectedVal: exp};
+  }
+  if (!n) return;
+  checked = true;
+  const fb = $('feedback');
+  fb.className = 'feedback ' + (ok ? 'success' : 'error');
+  fb.innerHTML = ok ? 'Bravo ! Tout est correct.' : 'Il y a des erreurs. Voici la correction :';
+  if (mode === 8) {
+    const uRes = res.ans_unit;
+    const unitNote = uRes ? ` Unité attendue : <b>${esc(uRes.expectedVal)}</b>.` : '';
+    fb.innerHTML += `<div class="expl">${expl}${unitNote}</div>`;
+  }
+  seqRecord(n);
+  if (mode === 8) {
+    showCorrC();
+    if (corrC && corrC.alt) {
+      altState = {active: false, main: {C: corrC.C, st: corrC.st, expl: corrC.expl}, alt: corrC.alt};
+      $('altMethodBtn').style.display = 'inline-block';
+      $('altMethodBtn').innerText = `Autre méthode (${corrC.alt.label})`;
+    }
+  }
+
+  $('stepBtns').style.display = 'flex';
+  upd();
+}
+
+function showCorrC(custom) {
+  const {S} = corrC;
+  const {C, st, expl: curExpl} = custom || corrC;
+  const d = qDesc;
+  const fb = $('feedback');
+  if (curExpl && fb && fb.innerHTML) {
+    const baseMsg = fb.innerHTML.split('<div class="expl">')[0];
+    fb.innerHTML = `${baseMsg}<div class="expl">${curExpl}</div>`;
+  }
+  steps = st.map((e, i) => ({...e, text: `<b>Étape ${i + 1}</b> – ${e.tx}`}));
+  buildTable(S, C); qDesc = d; si = 0;
+  const hasSideCoef = st.some(s => s.type === 'coef' && s.sideBubble);
+  $('tableContainer').className = hasSideCoef ? 'coef' : ''; $('tableContainer').style.display = 'block';
+  document.querySelector('#tableContainer table').style.marginTop = (78 + 22 * steps.length) + 'px';
+  upd(); redraw();
+}
+function toggleAltMethod() {
+  if (!altState) return;
+  altState.active = !altState.active;
+  if (altState.active) {
+    showCorrC(altState.alt);
+    $('altMethodBtn').innerText = 'Méthode initiale';
+  } else {
+    showCorrC(altState.main);
+    $('altMethodBtn').innerText = `Autre méthode (${altState.alt.label})`;
+  }
+}
+
+/* ---------- Étapes ---------- */
+function nextStep() {
+  if (si >= steps.length) return;
+  const s = steps[si];
+  s.prev = {};
+  s.cells.forEach(c => {
+    const td = c.axis === 'k' ? $('kinbox') : $(`c_${s.target}_${c.axis}`), inp = td.querySelector('input');
+    s.prev[c.axis] = inp ? {id: inp.id, cls: inp.className, v: inp.value} : td.innerHTML;
+    setCorr(td, inp ? inp.id : c.uid, c.val);
+  });
+  si++; upd(); redraw();
+}
+function prevStep() {
+  if (si <= 0) return;
+  si--;
+  const s = steps[si];
+  s.cells.forEach(c => {
+    const td = c.axis === 'k' ? $('kinbox') : $(`c_${s.target}_${c.axis}`), p = s.prev[c.axis];
+    td.innerHTML = typeof p === 'object' ? `<input type="text" id="${p.id}" class="${p.cls}" value="${esc(p.v)}" disabled>` : p;
+  });
+  upd(); redraw();
+}
+function upd() {
+  $('stepText').innerHTML = steps.slice(0, si).map(s => s.text || '').filter(Boolean).join('<br>');
+  $('prevStepBtn').style.display = si > 0 ? 'inline-block' : 'none';
+  const nb = $('nextStepBtn');
+  nb.style.display = si >= steps.length ? 'none' : 'inline-block';
+  nb.innerText = si === 0 ? 'Voir le raisonnement (Étape 1)' : `Afficher l'étape ${si + 1}`;
+}
+
+/* ---------- Flèches ---------- */
+const COL = {scalar: '#3498db', add: '#27ae60', sub: '#8e44ad', coef: '#e67e22', div: '#8e44ad'};
+function svgText(x, ymid, lines, c, start) {
+  const y0 = ymid + 4 - (lines.length - 1) * 7.5;
+  return `<text x="${x}" y="${y0}" class="arrow-label" ${start ? 'style="text-anchor:start"' : ''} fill="${c}" stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke fill">` +
+    lines.map((t, i) => `<tspan x="${x}" dy="${i ? 15 : 0}">${t}</tspan>`).join('') + '</text>';
+}
+function redraw() {
+  const svg = $('svg');
+  svg.innerHTML = '<defs>' + Object.entries(COL).map(([t, c]) =>
+    `<marker id="ah-${t}" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0,10 3.5,0 7" fill="${c}"/></marker>`).join('') + '</defs>';
+  const area = document.querySelector('.exercise-area'), ar = area.getBoundingClientRect();
+  const ctr = i => {
+    const t = document.querySelector(`td[data-col-idx="${i}"]`);
+    if (!t) return {x: 0, y: 0};
+    const r = t.getBoundingClientRect();
+    return {x: r.left + r.width / 2 - ar.left + area.scrollLeft, y: r.top - ar.top + area.scrollTop};
+  };
+  let paths = '', texts = '';
+  if (isCoef() && $('c_0_x')) {
+    const tr = document.querySelector('#tableContainer table').getBoundingClientRect();
+    const xr = $('c_0_x').getBoundingClientRect(), yr = $('c_0_y').getBoundingClientRect();
+    const R = tr.right - ar.left + area.scrollLeft, L = tr.left - ar.left + area.scrollLeft;
+    const Y1 = xr.top + xr.height / 2 - ar.top + area.scrollTop, Y2 = yr.top + yr.height / 2 - ar.top + area.scrollTop;
+    const probCoefStep = (mode === 8 && si >= 1) ? steps.find(s => s.type === 'coef' && s.sideBubble) : null;
+    if (mode === 8) {
+      if (probCoefStep) {
+        paths += `<path d="M ${R + 4} ${Y1} C ${R + 110} ${Y1} ${R + 110} ${Y2} ${R + 4} ${Y2}" stroke="${COL.coef}" stroke-width="2.5" fill="none" marker-end="url(#ah-coef)"/>`;
+        $('kbubble').style.display = 'block';
+        $('kbubble').innerHTML = `× ${probCoefStep.coefFmt}`;
+        $('kbubble').style.left = (R + 84) + 'px';
+        $('kbubble').style.top = ((Y1 + Y2) / 2) + 'px';
+        const b2 = $('kbubble2');
+        if (probCoefStep.dir === 'up') {
+          paths += `<path d="M ${L - 4} ${Y2} C ${L - 110} ${Y2} ${L - 110} ${Y1} ${L - 4} ${Y1}" stroke="${COL.div}" stroke-width="2.5" fill="none" marker-end="url(#ah-div)"/>`;
+          b2.innerHTML = `÷ ${probCoefStep.coefFmt}`;
+          b2.style.left = (L - 84) + 'px';
+          b2.style.top = ((Y1 + Y2) / 2) + 'px';
+          b2.style.display = 'block';
+        } else b2.style.display = 'none';
+      } else {
+        $('kbubble').style.display = 'none';
+        $('kbubble2').style.display = 'none';
+      }
+    } else {
+      paths += `<path d="M ${R + 4} ${Y1} C ${R + 110} ${Y1} ${R + 110} ${Y2} ${R + 4} ${Y2}" stroke="${COL.coef}" stroke-width="2.5" fill="none" marker-end="url(#ah-coef)"/>`;
+      $('kbubble').style.left = (R + 84) + 'px';
+      $('kbubble').style.top = ((Y1 + Y2) / 2) + 'px';
+      const b2 = $('kbubble2');
+      if (si >= 3) {
+        paths += `<path d="M ${L - 4} ${Y2} C ${L - 110} ${Y2} ${L - 110} ${Y1} ${L - 4} ${Y1}" stroke="${COL.div}" stroke-width="2.5" fill="none" marker-end="url(#ah-div)"/>`;
+        b2.style.left = (L - 84) + 'px';
+        b2.style.top = ((Y1 + Y2) / 2) + 'px';
+        b2.style.display = 'block';
+      } else b2.style.display = 'none';
+    }
+  }
+  if (mode === 7 && curProc === 'lin' && $('c_2_x')) {
+    const S = ctr(0), T = ctr(2), h = 90 + Math.abs(T.x - S.x) * .1;
+    paths += `<path d="M ${S.x} ${S.y} Q ${(S.x + T.x) / 2} ${S.y - h} ${T.x} ${T.y}" stroke="${COL.scalar}" stroke-width="2.5" fill="none" marker-end="url(#ah-scalar)"/>`;
+    $('kbubble').style.left = (S.x + T.x) / 2 + 'px'; $('kbubble').style.top = (S.y - h / 2) + 'px';
+  }
+  for (let i = 0; i < si; i++) {
+    const s = steps[i], c = COL[s.type];
+    if (s.type === 'coefdiv' || s.type === 'fill') continue;
+    if (s.type === 'coef') {
+      if (s.sideBubble) continue;
+      const xr = $(`c_${s.target}_x`).getBoundingClientRect(), yr = $(`c_${s.target}_y`).getBoundingClientRect();
+      const cx = xr.left + xr.width / 2 - ar.left + area.scrollLeft;
+      const y1 = xr.top + xr.height / 2 + 14 - ar.top + area.scrollTop, y2 = yr.top + yr.height / 2 - 14 - ar.top + area.scrollTop;
+      const [f, t] = s.dir === 'down' ? [y1, y2] : [y2, y1];
+      paths += `<path d="M ${cx} ${f} L ${cx} ${t}" stroke="${c}" stroke-width="2.5" fill="none" marker-end="url(#ah-coef)"/>`;
+      texts += svgText(cx + 8, (y1 + y2) / 2, [].concat(s.label), c, true);
+      continue;
+    }
+    const T = ctr(s.target);
+    let hMax = 0, lx = T.x;
+    s.sources.forEach(sid => {
+      const S = ctr(sid), h = 44 + Math.abs(T.x - S.x) * .08 + (i + 1) * 22;
+      hMax = Math.max(hMax, h);
+      if (s.type === 'scalar') lx = (S.x + T.x) / 2;
+      paths += `<path d="M ${S.x} ${S.y} Q ${(S.x + T.x) / 2} ${Math.min(S.y, T.y) - h} ${T.x} ${T.y}" stroke="${c}" stroke-width="2" fill="none" ${s.type === 'scalar' ? '' : 'stroke-dasharray="6,4"'} marker-end="url(#ah-${s.type})"/>`;
+    });
+    const ly = T.y - hMax / 2 - (s.type === 'scalar' ? 10 : 15);
+    texts += svgText(lx, ly - 4, [].concat(s.label), c);
+  }
+  svg.innerHTML += paths + texts;
+}
+
+/* ---------- Séquence notée : bilan, et compte rendu SCORM si la page est lancée depuis Éléa / Moodle ---------- */
+
+const MOD_KEYS = ['A', 'B', 'C'];
+function getCourseInstanceId() {
+  try {
+    const p = new URLSearchParams(location.search);
+    const course = p.get('course') || p.get('id') || '';
+    const cmid = p.get('cmid') || p.get('a') || '';
+    const scoid = p.get('scoid') || '';
+    if (course || cmid || scoid) {
+      return `c${course}_a${cmid}_s${scoid}`;
+    }
+  } catch (e) {}
+  return 'v29';
+}
+
+function getStudentKey() {
+  let sid = 'local';
+  try {
+    if (lms) {
+      const n = lms.LMSGetValue('cmi.core.student_id');
+      if (n) sid = 'scorm_' + n;
+    }
+  } catch (e) {}
+  return 'prop_modules_stats_v31_' + getCourseInstanceId() + '_' + sid;
+}
+function loadModStats() {
+  const base = {
+    A: {attempts: 0, score: null, max: null, scores: [], bestScore: null, bestMax: null},
+    B: {attempts: 0, score: null, max: null, scores: [], bestScore: null, bestMax: null},
+    C: {attempts: 0, score: null, max: null, scores: [], bestScore: null, bestMax: null}
+  };
+  try {
+    const raw = localStorage.getItem(getStudentKey());
+    let src = null;
+    if (raw) {
+      src = JSON.parse(raw);
+    } else if (lms) {
+      const sd = lms.LMSGetValue('cmi.suspend_data');
+      if (sd) {
+        const parsed = JSON.parse(sd);
+        if (parsed && parsed.modules) src = parsed.modules;
+      }
+    }
+    if (src) {
+      MOD_KEYS.forEach(k => {
+        if (src[k]) {
+          base[k] = {...base[k], ...src[k]};
+          if (!Array.isArray(base[k].scores)) base[k].scores = [];
+          base[k].scores = base[k].scores.filter(it => it && it.s !== null && it.s !== undefined && it.m > 0);
+          if (base[k].scores.length) {
+            const best = base[k].scores.reduce((acc, cur) => (!acc || (cur.s / cur.m) > (acc.s / acc.m)) ? cur : acc, null);
+            if (best) { base[k].bestScore = best.s; base[k].bestMax = best.m; }
+          } else {
+            base[k].bestScore = null;
+            base[k].bestMax = null;
+          }
+        }
+      });
+    }
+  } catch (e) {}
+  return base;
+}
+function saveModStats(st) {
+  try { localStorage.setItem(getStudentKey(), JSON.stringify(st)); } catch (e) {}
+}
+let modStats = loadModStats();
+function mergeStats(baseSt, incSt) {
+  const out = {...baseSt};
+  MOD_KEYS.forEach(k => {
+    const a = baseSt[k] || {};
+    const b = incSt && incSt[k] ? incSt[k] : {};
+    const scoresA = Array.isArray(a.scores) ? a.scores : [];
+    const scoresB = Array.isArray(b.scores) ? b.scores : [];
+    const bestScores = scoresB.length >= scoresA.length ? scoresB : scoresA;
+    const attempts = Math.max(a.attempts || 0, b.attempts || 0);
+    const merged = {...a, ...b, attempts, scores: bestScores};
+    if (bestScores.length) {
+      const best = bestScores.reduce((acc, cur) => (!acc || (cur.s / cur.m) > (acc.s / cur.m)) ? cur : acc, null);
+      if (best) {
+        merged.bestScore = best.s;
+        merged.bestMax = best.m;
+        merged.score = best.s;
+        merged.max = best.m;
+      }
+    }
+    out[k] = merged;
+  });
+  return out;
+}
+function syncAllStatsFromSources() {
+  let st = loadModStats();
+  if (lms) {
+    try {
+      const sd = lms.LMSGetValue('cmi.suspend_data');
+      if (sd) {
+        const parsed = JSON.parse(sd);
+        if (parsed && parsed.modules) {
+          const hasAnyProgress = MOD_KEYS.some(k => {
+            const m = parsed.modules[k];
+            return m && ((m.attempts || 0) > 0 || (Array.isArray(m.scores) && m.scores.length > 0) || (m.bestScore !== null && m.bestScore !== undefined));
+          });
+          if (hasAnyProgress) {
+            st = mergeStats(st, parsed.modules);
+          }
+        }
+      }
+    } catch (e) {}
+  }
+  modStats = st;
+  saveModStats(modStats);
+  return modStats;
+}
+function fmtScoreItem(item) {
+  if (!item || item.s === null || item.s === undefined) return '—';
+  return item.m ? `${item.s}/${item.m}` : `${item.s}`;
+}
+function fmtModCompact(ms) {
+  const att = (ms && ms.attempts) || 0;
+  const arr = (ms && Array.isArray(ms.scores)) ? ms.scores.slice(-3) : [];
+  const last3 = arr.length ? arr.map(fmtScoreItem).join(', ') : '—';
+  const best = (ms && ms.bestScore !== null && ms.bestMax) ? `${ms.bestScore}/${ms.bestMax}` : '—';
+  return `${att}t : ${last3} (Max ${best})`;
+}
+function renderModSummary() {
+  modStats = syncAllStatsFromSources();
+  const labels = {
+    A: 'Reconnaître des situations de proportionnalité',
+    B: 'Compléter un tableau de proportionnalité',
+    C: 'Résoudre un problème lié à la proportionnalité'
+  };
+  const rows = MOD_KEYS.map(k => {
+    const s = modStats[k];
+    const last3 = (s.scores || []).slice(-3).map(fmtScoreItem).join(', ') || '—';
+    const bestTxt = s.bestScore !== null ? (s.bestMax ? `${s.bestScore}/${s.bestMax}` : `${s.bestScore}`) : '—';
+    return `<tr><th style="width:auto">${labels[k]}</th><td>${s.attempts || 0}</td><td>${last3}</td><td><b>${bestTxt}</b></td></tr>`;
+  }).join('');
+  return `<div id="modStatsBox" style="margin-top:16px;padding-top:12px;border-top:1px solid #e5e8eb;text-align:center">
+    <div style="font-size:.95em;font-weight:600;color:#2c3e50;margin-bottom:8px">Suivi par module (5 questions) :</div>
+    <table style="margin:0 auto;width:auto;font-size:14px">
+      <thead><tr><th style="width:auto;background:#f8f9fa">Module</th><th style="background:#f8f9fa">Tentatives</th><th style="background:#f8f9fa">3 derniers scores</th><th style="background:#f8f9fa">Meilleur score</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+  </div>`;
+}
+function refreshMenuStats() {
+  const html = renderModSummary();
+  const box = $('modStatsBox');
+  if (box) {
+    box.outerHTML = html;
+  } else {
+    const sb = $('seqBtn');
+    if (sb) sb.insertAdjacentHTML('beforeend', html);
+  }
+  const freshBox = $('modStatsBox');
+  if (freshBox) {
+    void freshBox.offsetHeight;
+  }
+}
+
+let SEQ = [];
+const MODNAME = {A: 'Reconnaître des situations de proportionnalité', B: 'Compléter un tableau de proportionnalité', C: 'Résoudre un problème lié à la proportionnalité'};
+const CATNAME = {rec: 'Reconnaître des situations de proportionnalité', lin: 'Linéarité', uni: "Retour à l'unité", coef: 'Coefficient de proportionnalité', pb: 'Problèmes'};
+let seqMode = null, seq = null, bilanTxt = '';
+const params = new URLSearchParams(location.search);
+
+function findAPI(w) { for (let n = 0; w && !w.API && w.parent && w.parent !== w && n < 10; n++) w = w.parent; return w && w.API ? w.API : null; }
+let lms = null;
+try { lms = findAPI(window) || (window.opener ? findAPI(window.opener) : null); if (lms) lms.LMSInitialize(''); } catch (e) { lms = null; }
+
+const MOD = {A: {seq: [6, 6, 6, 6, 6], cats: ['rec']}, B: {seq: [7, 7, 7, 7, 7], cats: ['lin', 'uni', 'coef']}, C: {seq: [8, 8, 8, 8, 8], cats: ['pb']}};
+const MAXQ = {6: 2, 8: 2};
+const catOf = i => SEQ[i] === 7 ? seq.procs[i] : SEQ[i] === 6 ? 'rec' : 'pb';
+const maxQ = i => SEQ[i] === 7 ? {lin: 3, uni: 2, coef: 3}[seq.procs[i]] : MAXQ[SEQ[i]];
+const sh = a => { shuffle(a); return a; };
+function seqRecord(n) {
+  if (!(seq && seq.on)) return;
+  const cat = catOf(seq.i);
+  seq.sc[cat] += Object.values(res).filter(r => r.status === 'correct').length;
+  Object.entries(res).forEach(([id, r]) => {
+    const m = id.match(/^input_(\d)_(x|y)$/);
+    const q = id === 'kin' ? 'coefficient' : id === 'ans' ? 'reponse' : id === 'ans_unit' ? 'unite' : m ? `col${+m[1] + 1}-${m[2]}` : id;
+    seq.log.push({ex: seq.i + 1, cat, q, desc: qDesc, exp: r.expectedVal, given: r.userVal, ok: r.status === 'correct'});
+  });
+  seq.max[cat] += n;
+  modStats = loadModStats();
+  const curS = Object.values(seq.sc).reduce((a, b) => a + b, 0);
+  const curM = Object.values(seq.max).reduce((a, b) => a + b, 0);
+  modStats[seq.mod].curScore = curS;
+  modStats[seq.mod].curMax = curM;
+  saveModStats(modStats);
+  $('checkBtn').style.display = 'none';
+  $('seqNext').style.display = 'inline-block';
+  $('seqNext').innerText = seq.i < SEQ.length - 1 ? 'Exercice suivant' : 'Terminer et envoyer';
+  if (lms) reportSCORM(false);
+}
+const ctrls = () => document.querySelector('.controls'), area = () => document.querySelector('.exercise-area');
+function startSeq(m) {
+  m = MOD[m] ? m : 'A';
+  SEQ = MOD[m].seq;
+  seq = {on: true, used: [], i: 0, mod: m, log: [], t0: Date.now(), sc: {}, max: {},
+    qa: sh(['tp', 'tp', 'tn', 'tn', pick(['tp', 'tn'])]), procs: sh(['lin', 'lin', 'uni', 'uni', 'coef']), pm: sh([['lin', 'inv'], ['lin', 'dir'], ['uni', 'inv'], ['uni', 'dir'], ['k1', 'dir']])};
+  MOD[m].cats.forEach(c => { seq.sc[c] = 0; seq.max[c] = 0; });
+  modStats = loadModStats();
+  modStats[m].attempts = (modStats[m].attempts || 0) + 1;
+  modStats[m].done = false;
+  modStats[m].curScore = 0;
+  modStats[m].curMax = 0;
+  saveModStats(modStats);
+  $('bilan').style.display = 'none';
+  ctrls().style.display = 'flex'; area().style.display = 'block'; $('instr').style.display = 'block';
+  $('menuWrap').style.display = 'none'; $('seqBtn').style.display = 'none'; $('quitWrap').style.display = ''; quitAsk(false);
+  seqLoad();
+}
+function seqLoad() {
+  seqMode = SEQ[seq.i];
+  $('seqHeader').style.display = 'block';
+  $('seqHeader').innerText = `${MODNAME[seq.mod]} – exercice ${seq.i + 1} / ${SEQ.length}`;
+  $('checkBtn').style.display = 'inline-block';
+  $('seqNext').style.display = 'none';
+  gen();
+}
+function seqNext() { if (seq.i < SEQ.length - 1) { seq.i++; seqLoad(); } else finishSeq(); }
+
+function finishSeq() {
+  seq.on = false; seqMode = null;
+  const total = Object.values(seq.sc).reduce((a, b) => a + b, 0), max = Object.values(seq.max).reduce((a, b) => a + b, 0);
+  modStats = loadModStats();
+  modStats[seq.mod].score = total;
+  modStats[seq.mod].max = max;
+  modStats[seq.mod].done = true;
+  if (!Array.isArray(modStats[seq.mod].scores)) modStats[seq.mod].scores = [];
+  if (max > 0) {
+    modStats[seq.mod].scores.push({s: total, m: max});
+    const best = modStats[seq.mod].scores.reduce((acc, cur) => (!acc || (cur.s / cur.m) > (acc.s / acc.m)) ? cur : acc, null);
+    if (best) {
+      modStats[seq.mod].bestScore = best.s;
+      modStats[seq.mod].bestMax = best.m;
+    }
+  }
+  saveModStats(modStats);
+  $('menuWrap').style.display = 'none'; ctrls().style.display = 'none'; area().style.display = 'none';
+  $('instr').style.display = 'none'; $('seqHeader').style.display = 'none';
+  const rows = Object.keys(seq.sc).map(c => `<tr><th>${CATNAME[c]}</th><td>${seq.sc[c]} / ${seq.max[c]}</td></tr>`).join('');
+  bilanTxt = MODNAME[seq.mod] + ' – bilan du ' + new Date().toLocaleDateString('fr-FR') + '\n' +
+    Object.keys(seq.sc).map(c => `${CATNAME[c]} : ${seq.sc[c]}/${seq.max[c]}`).join('\n') +
+    `\nTotal module : ${total}/${max} (Tentatives : ${modStats[seq.mod].attempts})`;
+  const errs = seq.log.filter(l => !l.ok).map(l => `Ex ${l.ex} (${CATNAME[l.cat]}) – ${l.q} : réponse « ${l.given.trim() || 'vide'} », attendu ${typeof l.exp === 'string' ? l.exp : fmt(l.exp)}`);
+  if (errs.length) bilanTxt += '\nErreurs :\n' + errs.join('\n');
+  if (!lms) {
+    try { lms = findAPI(window) || (window.opener ? findAPI(window.opener) : null); if (lms) lms.LMSInitialize(''); } catch (e) {}
+  }
+  lastResult = {exerciseur: MODNAME[seq.mod], score: `${total}/${max}`};
+  const saved = lms ? reportSCORM(true) : false;
+  $('bilan').style.display = 'block';
+  $('bilan').innerHTML = `<h2 style="color:#27ae60">Séquence terminée !</h2>
+    <table style="margin:20px auto;width:auto;font-size:18px">${rows}<tr><th>Total</th><td><b>${total} / ${max}</b></td></tr></table>
+    ${lms ? '' : mailForm()}
+    <p id="sendStatus">${lms ? (saved ? '✔ Tes résultats ont été enregistrés sur la plateforme.' : '⚠ Enregistrement impossible : montre cet écran à ton professeur.')
+      : ''}</p>
+    ${lms ? '' : '<button onclick="copyBilan()">Copier mon bilan</button>'}
+    <button onclick="showMenu()" style="background:#95a5a6">Revenir au menu</button>`;
+}
+function copyBilan() {
+  const done = () => $('sendStatus').innerHTML = '✔ Bilan copié : colle-le dans un message de l\'ENT.';
+  (navigator.clipboard ? navigator.clipboard.writeText(bilanTxt) : Promise.reject()).then(done).catch(() => prompt('Copie ce texte :', bilanTxt));
+}
+/* ---------- Envoi des résultats par e-mail (EmailJS) ---------- */
+const EMAILJS = {service: 'service_ddxhm89', template: 'template_ycpslgy', key: 'ATJ81EsZMjUM7kMEV'};
+let lastResult = null;   // {exerciseur, score} du dernier module terminé
+function mailForm() {
+  return `<div style="margin:18px 0 6px"><p><b>Envoyer mes résultats à mon professeur</b></p>
+    <p><label>Prénom : <input id="mailPrenom" autocomplete="off"></label>
+    <label>Classe : <input id="mailClasse" autocomplete="off" placeholder="ex : 5A"></label></p>
+    <button id="mailBtn" onclick="sendMail()" style="background:#27ae60">Envoyer</button></div>`;
+}
+function sendMail() {
+  const prenom = $('mailPrenom').value.trim(), classe = $('mailClasse').value.trim(), st = $('sendStatus'), btn = $('mailBtn');
+  if (!prenom || !classe) { st.innerHTML = '⚠ Écris ton prénom et ta classe avant d\'envoyer.'; return; }
+  btn.disabled = true; st.innerHTML = 'Envoi en cours…';
+  fetch('https://api.emailjs.com/api/v1.0/email/send', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({service_id: EMAILJS.service, template_id: EMAILJS.template, user_id: EMAILJS.key,
+      template_params: {exerciseur: lastResult.exerciseur, prenom, classe, score: lastResult.score}})
+  }).then(r => {
+    if (!r.ok) throw new Error(r.status);
+    st.innerHTML = '✔ Tes résultats ont été envoyés à ton professeur.';
+    $('mailPrenom').readOnly = true; $('mailClasse').readOnly = true;   // un seul envoi par module terminé
+  }).catch(() => {
+    btn.disabled = false;
+    st.innerHTML = '⚠ Envoi impossible pour le moment. Vérifie ta connexion et réessaie, ou copie ton bilan pour l\'envoyer par l\'ENT.';
+  });
+}
+function quitAsk(v) { $('quitBtn').style.display = v ? 'none' : ''; $('quitAsk').style.display = v ? 'inline' : 'none'; }
+function showMenu() {
+  $('quitWrap').style.display = 'none';
+  seq = null; seqMode = null;
+  $('bilan').style.display = 'none'; $('seqHeader').style.display = 'none';
+  ctrls().style.display = 'flex'; area().style.display = 'none'; $('instr').style.display = 'none';
+  $('menuWrap').style.display = 'flex'; $('seqBtn').style.display = ''; $('checkBtn').style.display = 'none'; $('seqNext').style.display = 'none';
+  refreshMenuStats();
+}
+
+function reportSCORM(final) {
+  const total = Object.values(seq.sc).reduce((a, b) => a + b, 0), max = SEQ.reduce((a, m, i) => a + maxQ(i), 0);
+  const set = (k, v) => { if (lms.LMSSetValue(k, String(v)) === 'false') throw new Error(k); };
+  const soft = (k, v) => { try { lms.LMSSetValue(k, String(v)); } catch (e) {} };
+  try {
+    const modPct = k => {
+      const ms = modStats[k] || {};
+      if (ms.bestScore !== null && ms.bestMax > 0) return ms.bestScore / ms.bestMax;
+      if (ms.score !== null && ms.max > 0) return ms.score / ms.max;
+      if (ms.curMax > 0) return ms.curScore / ms.curMax;
+      return 0;
+    };
+    const globalScore = Math.round(100 * (modPct('A') + modPct('B') + modPct('C')) / 3);
+    const allDone = MOD_KEYS.every(k => modStats[k] && modStats[k].score !== null && modStats[k].max > 0);
+    set('cmi.core.score.min', 0); set('cmi.core.score.max', 100); set('cmi.core.score.raw', globalScore);
+    set('cmi.suspend_data', JSON.stringify({sc: seq.sc, max: seq.max, modules: modStats}));
+    set('cmi.core.lesson_status', allDone ? 'completed' : 'incomplete');
+    const t = Math.round((Date.now() - seq.t0) / 1000);
+    soft('cmi.core.session_time', [Math.floor(t / 3600), Math.floor(t % 3600 / 60), t % 60].map(v => String(v).padStart(2, '0')).join(':'));
+    let n = 0;
+    const modSlug = {A: 'reconnaitre-situations', B: 'completer-tableau', C: 'resoudre-probleme'};
+    MOD_KEYS.forEach(k => {
+      const ms = modStats[k] || {attempts: 0, score: null, max: null, scores: [], bestScore: null, bestMax: null};
+      const att = ms.attempts || 0;
+      const arr = Array.isArray(ms.scores) ? ms.scores.slice(-3) : [];
+      const last3 = arr.length ? arr.map(fmtScoreItem).join(', ') : '—';
+      const best = (ms.bestScore !== null && ms.bestMax) ? `${ms.bestScore}/${ms.bestMax}` : '—';
+
+      soft(`cmi.interactions.${n}.id`, `${k}-${modSlug[k]}-tentatives`);
+      soft(`cmi.interactions.${n}.type`, 'fill-in');
+      soft(`cmi.interactions.${n}.student_response`, `${att}t`);
+      n++;
+
+      soft(`cmi.interactions.${n}.id`, `${k}-${modSlug[k]}-3derniers`);
+      soft(`cmi.interactions.${n}.type`, 'fill-in');
+      soft(`cmi.interactions.${n}.student_response`, `${last3}`);
+      n++;
+
+      soft(`cmi.interactions.${n}.id`, `${k}-${modSlug[k]}-meilleur`);
+      soft(`cmi.interactions.${n}.type`, 'fill-in');
+      soft(`cmi.interactions.${n}.student_response`, `${best}`);
+      n++;
+    });
+    Object.keys(seq.sc).forEach(c => {
+      soft(`cmi.interactions.${n}.id`, 'BILAN-' + c);
+      soft(`cmi.interactions.${n}.type`, 'fill-in');
+      soft(`cmi.interactions.${n}.student_response`, `${seq.sc[c]}/${seq.max[c]}`);
+      n++;
+    });
+    seq.log.forEach(l => {
+      const p = `cmi.interactions.${n}.`;
+      soft(p + 'id', `E${l.ex}-${l.cat}-${l.q}-${l.desc}`.slice(0, 250));
+      soft(p + 'type', 'fill-in');
+      soft(p + 'student_response', (l.given.trim() || '(vide)').slice(0, 100));
+      soft(p + 'correct_responses.0.pattern', typeof l.exp === 'string' ? l.exp : fmt(l.exp));
+      soft(p + 'weighting', 1);
+      soft(p + 'result', l.ok ? 'correct' : 'wrong');
+      n++;
+    });
+    lms.LMSCommit('');
+    return true;
+  } catch (e) { return false; }
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || checked) return;
+  const empty = Array.from(document.querySelectorAll('input.ex-input')).find(i => i.offsetParent && i.value.trim() === '');
+  if (empty) empty.focus(); else check();
+});
+document.addEventListener('focusin', e => {
+  if (e.target.classList.contains('ex-input')) e.target.classList.remove('incorrect', 'correct');
+});
+window.onresize = redraw;
+window.onload = () => {
+  modStats = loadModStats();
+  const m = FORCE_MODULE || params.get('module');
+  if (m) startSeq(m);
+  else showMenu();
+};
+</script>
+</body>
+</html>
